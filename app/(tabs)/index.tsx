@@ -1,98 +1,165 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState, useCallback } from 'react';
+import { View, Text, TextInput, StyleSheet, FlatList, TouchableOpacity, ScrollView } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from 'expo-router';
+import db from '../../utils/db';
+import { useStore } from '../../store/useStore';
+import { decryptData } from '../../utils/crypto';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function Home() {
+  const [categories, setCategories] = useState<any[]>([]);
+  const [latestAccounts, setLatestAccounts] = useState<any[]>([]);
+  const { masterKey, logout } = useStore();
 
-export default function HomeScreen() {
+  const loadData = useCallback(() => {
+    try {
+      const cats = db.getAllSync("SELECT * FROM Categories");
+      const catsWithCount = cats.map((cat: any) => {
+        const count = db.getFirstSync<{c: number}>("SELECT COUNT(*) as c FROM Accounts WHERE categoryId = ?", cat.id);
+        return { ...cat, count: count?.c || 0 };
+      });
+      setCategories(catsWithCount);
+
+      const latest = db.getAllSync(`
+        SELECT a.*, c.icon as catIcon, c.color as catColor, c.name as catName 
+        FROM Accounts a 
+        LEFT JOIN Categories c ON a.categoryId = c.id 
+        ORDER BY a.created_at DESC 
+        LIMIT 5
+      `);
+      setLatestAccounts(latest);
+    } catch (e) {
+      console.warn('Error loading data', e);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [loadData])
+  );
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.headerTop}>
+          <View>
+            <Text style={styles.welcome}>Welcome back</Text>
+            <Text style={styles.name}>Usuario</Text>
+          </View>
+          <TouchableOpacity style={styles.logoutButton} onPress={logout}>
+            <Ionicons name="log-out-outline" size={24} color="#FFF" />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.searchContainer}>
+          <Ionicons name="search" size={20} color="#A3B1AA" style={styles.searchIcon} />
+          <TextInput 
+            style={styles.searchInput} 
+            placeholder="Search" 
+            placeholderTextColor="#A3B1AA" 
+          />
+        </View>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <Text style={styles.sectionTitle}>My Accounts</Text>
+        <View style={styles.categoriesContainer}>
+          {categories.map((cat) => (
+            <TouchableOpacity key={cat.id} style={styles.categoryCard}>
+              <View style={[styles.iconContainer, { backgroundColor: cat.color + '20' }]}>
+                <Ionicons name={cat.icon as any} size={28} color={cat.color} />
+              </View>
+              <Text style={styles.categoryName} numberOfLines={1}>{cat.name}</Text>
+              <Text style={styles.categoryCount}>{cat.count} passwords</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <Text style={styles.sectionTitle}>Latest Account</Text>
+        {latestAccounts.map((acc, index) => (
+          <View key={index} style={styles.accountCard}>
+            <View style={[styles.accountIcon, { backgroundColor: acc.catColor + '20' }]}>
+              <Ionicons name={acc.catIcon as any} size={24} color={acc.catColor} />
+            </View>
+            <View style={styles.accountInfo}>
+              <Text style={styles.accountTitle}>{acc.title}</Text>
+              <Text style={styles.accountSubtitle}>{acc.username || 'Nota Secreta'}</Text>
+              <Text style={styles.accountPassword}>********</Text>
+            </View>
+            <TouchableOpacity>
+              <Ionicons name="ellipsis-vertical" size={20} color="#A3B1AA" />
+            </TouchableOpacity>
+          </View>
+        ))}
+        {latestAccounts.length === 0 && (
+          <Text style={styles.emptyText}>No accounts added yet.</Text>
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: { flex: 1, backgroundColor: '#131915', padding: 20 },
+  header: { marginTop: 40, marginBottom: 20 },
+  headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
+  logoutButton: { padding: 8, backgroundColor: '#1E2420', borderRadius: 12, borderWidth: 1, borderColor: '#36453D' },
+  welcome: { color: '#A3B1AA', fontSize: 16 },
+  name: { color: '#FFF', fontSize: 24, fontWeight: 'bold' },
+  searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    backgroundColor: '#1E2420',
+    borderRadius: 12,
+    paddingHorizontal: 15,
+    borderWidth: 1,
+    borderColor: '#36453D',
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  searchIcon: { marginRight: 10 },
+  searchInput: { flex: 1, color: '#FFF', height: 46 },
+  sectionTitle: { color: '#FFF', fontSize: 18, fontWeight: 'bold', marginVertical: 15 },
+  categoriesContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  categoryCard: {
+    width: '48%',
+    backgroundColor: '#1E2420',
+    padding: 15,
+    borderRadius: 16,
+    marginBottom: 15,
+    alignItems: 'center',
   },
+  iconContainer: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  categoryName: { color: '#FFF', fontWeight: 'bold', fontSize: 14, marginBottom: 4 },
+  categoryCount: { color: '#A3B1AA', fontSize: 12 },
+  accountCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1E2420',
+    padding: 15,
+    borderRadius: 16,
+    marginBottom: 10,
+  },
+  accountIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 15,
+  },
+  accountInfo: { flex: 1 },
+  accountTitle: { color: '#FFF', fontWeight: 'bold', fontSize: 16, marginBottom: 2 },
+  accountSubtitle: { color: '#A3B1AA', fontSize: 12, marginBottom: 2 },
+  accountPassword: { color: '#A3B1AA', fontSize: 12, letterSpacing: 2 },
+  emptyText: { color: '#A3B1AA', textAlign: 'center', marginTop: 20 },
 });
