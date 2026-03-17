@@ -1,6 +1,6 @@
-# Welcome to your Expo app 👋
+# Administrador de contraseña PasswordApp 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Esta aplicacion esta hecha en React Native y Expo [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
 ## Get started
 
