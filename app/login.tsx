@@ -48,7 +48,7 @@ export default function Login() {
     >
       <View style={styles.content}>
         <Text style={styles.title}>
-          {hasMasterPassword ? 'Bienvenido a Vault' : 'Crea tu Contraseña Maestra'}
+          {hasMasterPassword ? 'Bienvenido a AppPassword' : 'Crea tu Contraseña Maestra'}
         </Text>
         <Text style={styles.subtitle}>
           {hasMasterPassword

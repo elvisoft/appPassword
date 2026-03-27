@@ -15,7 +15,7 @@ export default function Home() {
     try {
       const cats = db.getAllSync("SELECT * FROM Categories");
       const catsWithCount = cats.map((cat: any) => {
-        const count = db.getFirstSync<{c: number}>("SELECT COUNT(*) as c FROM Accounts WHERE categoryId = ?", cat.id);
+        const count = db.getFirstSync<{ c: number }>("SELECT COUNT(*) as c FROM Accounts WHERE categoryId = ?", cat.id);
         return { ...cat, count: count?.c || 0 };
       });
       setCategories(catsWithCount);
@@ -45,7 +45,7 @@ export default function Home() {
         <View style={styles.headerTop}>
           <View>
             <Text style={styles.welcome}>Welcome back</Text>
-            <Text style={styles.name}>Usuario</Text>
+            <Text style={styles.name2}>Usuario</Text>
           </View>
           <TouchableOpacity style={styles.logoutButton} onPress={logout}>
             <Ionicons name="log-out-outline" size={24} color="#FFF" />
@@ -53,10 +53,10 @@ export default function Home() {
         </View>
         <View style={styles.searchContainer}>
           <Ionicons name="search" size={20} color="#A3B1AA" style={styles.searchIcon} />
-          <TextInput 
-            style={styles.searchInput} 
-            placeholder="Search" 
-            placeholderTextColor="#A3B1AA" 
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search"
+            placeholderTextColor="#A3B1AA"
           />
         </View>
       </View>
@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
   logoutButton: { padding: 8, backgroundColor: '#1E2420', borderRadius: 12, borderWidth: 1, borderColor: '#36453D' },
   welcome: { color: '#A3B1AA', fontSize: 16 },
   name: { color: '#FFF', fontSize: 24, fontWeight: 'bold' },
+  name2: { color: '#afe9f7ff', fontSize: 24, fontWeight: 'bold' },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',

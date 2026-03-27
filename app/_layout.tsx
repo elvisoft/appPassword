@@ -1,5 +1,5 @@
 import { DarkTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
@@ -12,7 +12,6 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const { isAuthenticated, hasMasterPassword, setHasMasterPassword } = useStore();
   const [isReady, setIsReady] = useState(false);
-  const segments = useSegments();
   const router = useRouter();
 
   useEffect(() => {
@@ -34,14 +33,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (!isReady) return;
 
-    const inAuthGroup = segments[0] === '(auth)';
-    
     if (!isAuthenticated) {
-      if (!inAuthGroup) router.replace('/login');
-    } else if (isAuthenticated && inAuthGroup) {
+      router.replace('/login');
+    } else {
       router.replace('/(tabs)');
     }
-  }, [isAuthenticated, isReady, segments]);
+  }, [isAuthenticated, isReady]);
 
   if (!isReady) {
     return null;
