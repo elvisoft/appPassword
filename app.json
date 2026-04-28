@@ -39,8 +39,7 @@
             "backgroundColor": "#000000"
           }
         }
-      ],
-      "./plugins/withRepositoryMode.js"
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
