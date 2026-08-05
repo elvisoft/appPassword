@@ -3,6 +3,8 @@
 Esta aplicacion esta hecha en React Native y Expo [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 Esta es una aplicacion para celulares que guarda las contraseñas cifradas en una base de datos sqllite dentro de tu dispositivo. La primera vez que ingresas creas tu contraseña maestra y ya puedes empezar a guardar todas tus contraseñas: redes sociales, bancos billeteras virtuales, notas secretas etc.
 
+# para descargar el apk y ver los videos de la app ir a: https://webgratis.com.ar/aplicacion-mobile/administrador-de-contrasenas 
+
 ## Get started
 
 1. Install dependencies
